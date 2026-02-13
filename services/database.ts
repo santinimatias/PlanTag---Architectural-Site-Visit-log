@@ -9,6 +9,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 interface DbProject {
   id: string;
   name: string;
+  user_id: string;
   created_at: string;
   updated_at: string;
 }
@@ -96,11 +97,15 @@ export const loadAllProjects = async (): Promise<Project[]> => {
 };
 
 export const saveProject = async (project: Project): Promise<void> => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('User not authenticated');
+
   const { error: projectError } = await supabase
     .from('projects')
     .upsert({
       id: project.id,
       name: project.name,
+      user_id: user.id,
       updated_at: new Date().toISOString(),
     });
 
