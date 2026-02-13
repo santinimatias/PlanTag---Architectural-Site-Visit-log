@@ -123,6 +123,11 @@ const App: React.FC = () => {
     [currentProject, activeAreaId]
   );
 
+  const activeObservation = useMemo(() =>
+    activeArea?.observations.find(o => o.id === activeObservationId),
+    [activeArea, activeObservationId]
+  );
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -511,7 +516,7 @@ const App: React.FC = () => {
           </aside>
         )}
       </main>
-      {activeObservationId && activeArea && <ObservationEditor observation={activeArea.observations.find(o => o.id === activeObservationId)!} onSave={saveObservation} onDelete={deleteObservation} onClose={() => setActiveObservationId(null)} />}
+      {activeObservation && <ObservationEditor observation={activeObservation} onSave={saveObservation} onDelete={deleteObservation} onClose={() => setActiveObservationId(null)} />}
       {isCameraOpen && <CameraModule onCapture={handleCameraCapture} onClose={() => setIsCameraOpen(false)} />}
     </div>
   );
