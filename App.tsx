@@ -7,6 +7,7 @@ import { processUploadedFile } from './utils/fileProcessing';
 import { exportProjectToWord } from './services/exportService';
 import { useViewport } from './hooks/useViewport';
 import { AuthModal } from './components/AuthModal';
+import CameraModule from './components/CameraModule';
 import type { User } from '@supabase/supabase-js';
 
 declare const pdfjsLib: any;
@@ -47,6 +48,7 @@ const App: React.FC = () => {
   const [projectNameInput, setProjectNameInput] = useState('');
   const [stagedPlanImage, setStagedPlanImage] = useState<string | null>(null);
   const [planNameInput, setPlanNameInput] = useState('');
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
 
   const viewport = useViewport();
 
@@ -129,6 +131,12 @@ const App: React.FC = () => {
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  const handleCameraCapture = (dataUrl: string) => {
+    setStagedPlanImage(dataUrl);
+    setPlanNameInput(`Floor Plan ${Date.now()}`);
+    setIsCameraOpen(false);
   };
 
   const createNewProject = () => {
@@ -349,10 +357,31 @@ const App: React.FC = () => {
                 {isProcessing ? <div className="py-12 text-center">Processing...</div> : (
                   <>
                     {!stagedPlanImage ? (
-                      <div onClick={() => fileInputRef.current?.click()} className="py-12 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 text-center mb-6">
-                        <p className="text-slate-400 font-medium">Click to upload Plan/PDF</p>
-                        <input type="file" ref={fileInputRef} className="hidden" accept="image/*,application/pdf" onChange={handleFileUpload} />
-                      </div>
+                      <>
+                        <div className="space-y-3 mb-6">
+                          <button
+                            onClick={() => fileInputRef.current?.click()}
+                            className="w-full py-6 border-2 border-dashed border-slate-200 rounded-xl hover:bg-slate-50 text-center transition-colors flex flex-col items-center gap-2"
+                          >
+                            <svg className="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                            <p className="text-slate-600 font-semibold text-sm">Upload Plan/PDF</p>
+                          </button>
+                          <input type="file" ref={fileInputRef} className="hidden" accept="image/*,application/pdf" onChange={handleFileUpload} />
+
+                          <button
+                            onClick={() => setIsCameraOpen(true)}
+                            className="w-full py-6 border-2 border-dashed border-slate-200 rounded-xl hover:bg-slate-50 text-center transition-colors flex flex-col items-center gap-2"
+                          >
+                            <svg className="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <p className="text-slate-600 font-semibold text-sm">Take Photo</p>
+                          </button>
+                        </div>
+                      </>
                     ) : (
                       <div className="mb-6"><p className="text-xs font-bold text-slate-400 uppercase mb-2">Area / Plan Name</p><input type="text" value={planNameInput} onChange={e => setPlanNameInput(e.target.value)} className="w-full p-4 rounded-xl border border-slate-200 text-lg mb-4" /></div>
                     )}
@@ -433,6 +462,7 @@ const App: React.FC = () => {
         )}
       </main>
       {activeObservationId && activeArea && <ObservationEditor observation={activeArea.observations.find(o => o.id === activeObservationId)!} onSave={saveObservation} onDelete={deleteObservation} onClose={() => setActiveObservationId(null)} />}
+      {isCameraOpen && <CameraModule onCapture={handleCameraCapture} onClose={() => setIsCameraOpen(false)} />}
     </div>
   );
 };
