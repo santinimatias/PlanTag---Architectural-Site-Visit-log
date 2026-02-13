@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Observation, ViewState, Project, FloorPlanArea } from './types';
 import ObservationEditor from './components/ObservationEditor';
-import { loadAllProjects, saveProject, supabase } from './services/database';
+import { loadAllProjects, saveProject, deleteProject, supabase } from './services/database';
 import { processUploadedFile } from './utils/fileProcessing';
 import { exportProjectToWord } from './services/exportService';
 import { useViewport } from './hooks/useViewport';
@@ -275,6 +275,24 @@ const App: React.FC = () => {
     setViewState('upload');
   };
 
+  const handleDeleteProject = async (projectId: string) => {
+    if (!confirm('Are you sure you want to delete this project? This action cannot be undone.')) {
+      return;
+    }
+    setError(null);
+    try {
+      await deleteProject(projectId);
+      setProjects(prev => prev.filter(p => p.id !== projectId));
+      if (currentProject?.id === projectId) {
+        setCurrentProject(null);
+        setViewState('upload');
+      }
+    } catch (err) {
+      console.error('Failed to delete project:', err);
+      setError('Failed to delete project from database');
+    }
+  };
+
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-100">
@@ -321,12 +339,26 @@ const App: React.FC = () => {
             </>
           )}
           {showProjectList && (
-            <div className="absolute top-full right-0 mt-2 w-72 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-[110]">
+            <div className="absolute top-full right-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-[110]">
               {projects.length === 0 ? <div className="p-6 text-center text-xs text-slate-400">No saved projects</div> : projects.map(p => (
-                <button key={p.id} onClick={() => loadProject(p)} className="w-full text-left p-4 hover:bg-blue-50 border-b border-slate-100 flex items-center gap-4">
-                  <div className="w-12 h-12 bg-slate-200 rounded-lg overflow-hidden flex-shrink-0 shadow-sm"><img src={p.areas[0]?.image} className="w-full h-full object-cover" /></div>
-                  <div className="min-w-0"><div className="text-sm font-bold truncate text-slate-800">{p.name}</div><div className="text-[10px] text-slate-400">{p.areas.length} Areas</div></div>
-                </button>
+                <div key={p.id} className="w-full border-b border-slate-100 flex items-center hover:bg-blue-50 group">
+                  <button onClick={() => loadProject(p)} className="flex-1 text-left p-4 flex items-center gap-4">
+                    <div className="w-12 h-12 bg-slate-200 rounded-lg overflow-hidden flex-shrink-0 shadow-sm"><img src={p.areas[0]?.image} className="w-full h-full object-cover" /></div>
+                    <div className="min-w-0"><div className="text-sm font-bold truncate text-slate-800">{p.name}</div><div className="text-[10px] text-slate-400">{p.areas.length} Areas</div></div>
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteProject(p.id);
+                    }}
+                    className="p-3 text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors flex-shrink-0"
+                    title="Delete project"
+                  >
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
               ))}
             </div>
           )}

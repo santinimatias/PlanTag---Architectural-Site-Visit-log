@@ -29,11 +29,14 @@ export const useViewport = () => {
   );
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
-    setZoom((prev) => Math.min(Math.max(prev + (e.deltaY > 0 ? -0.1 : 0.1), 0.2), 5));
+    if (e.shiftKey) {
+      e.preventDefault();
+      setZoom((prev) => Math.min(Math.max(prev + (e.deltaY > 0 ? -0.1 : 0.1), 0.2), 5));
+    }
   }, []);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if (e.button === 1 || e.shiftKey) {
+    if (e.button === 0) {
       setIsDragging(true);
       setLastMousePos({ x: e.clientX, y: e.clientY });
     }
