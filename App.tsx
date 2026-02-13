@@ -379,7 +379,7 @@ const App: React.FC = () => {
             </button>
           </div>
         )}
-        <div ref={containerRef} className={`flex-1 relative overflow-hidden bg-slate-200 flex items-start justify-center cursor-default ${viewport.isDragging ? 'cursor-grabbing' : ''}`} onMouseMove={handleMouseMove} onWheel={viewport.handleWheel} onMouseDown={viewport.handleMouseDown} onMouseUp={viewport.handleMouseUp} onMouseLeave={viewport.handleMouseUp}>
+        <div ref={containerRef} className={`flex-1 relative overflow-hidden bg-slate-200 flex items-start justify-center cursor-default ${viewport.isDragging ? 'cursor-grabbing' : ''}`} onMouseMove={handleMouseMove} onWheel={viewport.handleWheel} onMouseDown={viewport.handleMouseDown} onMouseUp={viewport.handleMouseUp} onMouseLeave={viewport.handleMouseUp} onContextMenu={(e) => e.preventDefault()}>
           {view === 'upload' && (
             <div className="w-full h-full flex items-center justify-center p-8">
               <div onClick={() => setViewState('naming_project')} className="max-w-md w-full p-16 bg-white rounded-3xl border-4 border-dashed border-slate-300 hover:border-blue-400 transition-all cursor-pointer flex flex-col items-center text-center group shadow-2xl">

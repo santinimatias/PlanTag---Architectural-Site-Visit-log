@@ -36,7 +36,8 @@ export const useViewport = () => {
   }, []);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if (e.button === 0) {
+    if (e.button === 2) {
+      e.preventDefault();
       setIsDragging(true);
       setLastMousePos({ x: e.clientX, y: e.clientY });
     }
