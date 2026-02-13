@@ -29,10 +29,8 @@ export const useViewport = () => {
   );
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
-    if (e.shiftKey) {
-      e.preventDefault();
-      setZoom((prev) => Math.min(Math.max(prev + (e.deltaY > 0 ? -0.1 : 0.1), 0.2), 5));
-    }
+    e.preventDefault();
+    setZoom((prev) => Math.min(Math.max(prev + (e.deltaY > 0 ? -0.1 : 0.1), 0.2), 5));
   }, []);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
