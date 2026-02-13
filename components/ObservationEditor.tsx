@@ -59,7 +59,7 @@ const ObservationEditor: React.FC<ObservationEditorProps> = ({ observation, onSa
               ) : (
                 <button 
                   onClick={() => setIsCameraOpen(true)}
-                  className="w-full py-12 border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center text-slate-500 hover:border-indigo-400 hover:text-indigo-600 transition-all bg-slate-50"
+                  className="w-full py-12 border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center text-slate-500 hover:border-blue-400 hover:text-blue-600 transition-all bg-slate-50"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -77,7 +77,7 @@ const ObservationEditor: React.FC<ObservationEditorProps> = ({ observation, onSa
                 value={localObs.notes}
                 onChange={(e) => setLocalObs(prev => ({ ...prev, notes: e.target.value }))}
                 placeholder="Enter details about this observation..."
-                className="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-sm h-32 resize-none"
+                className="w-full p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-sm h-32 resize-none"
               />
             </div>
           </div>
@@ -99,7 +99,7 @@ const ObservationEditor: React.FC<ObservationEditorProps> = ({ observation, onSa
           </button>
           <button 
             onClick={handleSave}
-            className="px-8 py-2 bg-indigo-600 text-white rounded-lg font-bold text-sm shadow-md hover:bg-indigo-700 active:scale-95 transition-all"
+            className="px-8 py-2 bg-blue-600 text-white rounded-lg font-bold text-sm shadow-md hover:bg-blue-700 active:scale-95 transition-all"
           >
             Save Observation
           </button>
