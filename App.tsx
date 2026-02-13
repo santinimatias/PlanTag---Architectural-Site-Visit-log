@@ -1,5 +1,5 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Observation, ViewState, Project, FloorPlanArea } from './types';
 import ObservationEditor from './components/ObservationEditor';
 import { loadAllProjects, saveProject } from './services/database';
@@ -8,6 +8,25 @@ import { exportProjectToWord } from './services/exportService';
 import { useViewport } from './hooks/useViewport';
 
 declare const pdfjsLib: any;
+
+const ObservationMarker = React.memo<{
+  obs: Observation;
+  isActive: boolean;
+  onClick: (id: string) => void;
+}>(({ obs, isActive, onClick }) => (
+  <div className="absolute z-20" style={{ left: `${obs.x}%`, top: `${obs.y}%`, transform: 'translate(-50%, -50%)' }}>
+    <button onClick={(e) => { e.stopPropagation(); onClick(obs.id); }} className="relative w-14 h-14 flex items-center justify-center transition-all hover:scale-110 active:scale-95">
+      <div className="absolute z-10 flex flex-col items-center" style={{ transform: `rotate(${obs.angle}deg)` }}>
+        <svg width="28" height="32" viewBox="0 0 28 32" className="-translate-y-[18px]" style={{ filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.25))' }}>
+          <path d="M14 0 L24 14 L18 14 L18 26 L10 26 L10 14 L4 14 Z" fill={`url(#${isActive ? 'obsArrowActive' : 'obsArrowInactive'})`} stroke={isActive ? '#1e3a8a' : '#1e40af'} strokeWidth="2" strokeLinejoin="round" />
+        </svg>
+      </div>
+      <div className={`w-7 h-7 rounded-full border-3 border-white shadow-xl z-30 flex items-center justify-center text-[11px] font-bold text-white transition-all ${obs.photo ? (isActive ? 'bg-blue-700 ring-4 ring-blue-200' : 'bg-blue-600') : 'bg-slate-500'}`}>
+        {obs.seqNumber}
+      </div>
+    </button>
+  </div>
+));
 
 const App: React.FC = () => {
   const [view, setViewState] = useState<ViewState>('upload');
@@ -52,7 +71,7 @@ const App: React.FC = () => {
     loadProjects();
   }, []);
 
-  const updateProject = async (updatedProject: Project) => {
+  const updateProject = useCallback(async (updatedProject: Project) => {
     try {
       await saveProject(updatedProject);
       setCurrentProject(updatedProject);
@@ -67,9 +86,12 @@ const App: React.FC = () => {
       console.error('Failed to save project:', err);
       setError('Failed to save project to database');
     }
-  };
+  }, []);
 
-  const activeArea = currentProject?.areas.find(a => a.id === activeAreaId);
+  const activeArea = useMemo(() =>
+    currentProject?.areas.find(a => a.id === activeAreaId),
+    [currentProject, activeAreaId]
+  );
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -122,7 +144,7 @@ const App: React.FC = () => {
     viewport.resetViewport();
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
     viewport.handleMouseMove(e, (clientPos) => {
       if (placingState === 'direction' && imageRef.current) {
         const rect = imageRef.current.getBoundingClientRect();
@@ -132,9 +154,9 @@ const App: React.FC = () => {
         });
       }
     });
-  };
+  }, [viewport, placingState]);
 
-  const handlePlanClick = async (e: React.MouseEvent) => {
+  const handlePlanClick = useCallback(async (e: React.MouseEvent) => {
     if (viewport.isDragging || !imageRef.current || !activeArea || !currentProject) return;
     const rect = imageRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -171,22 +193,22 @@ const App: React.FC = () => {
       setPlacingState('idle');
       setPendingPos(null);
     }
-  };
+  }, [viewport.isDragging, activeArea, currentProject, placingState, pendingPos, activeAreaId, updateProject]);
 
-  const saveObservation = async (updated: Observation) => {
+  const saveObservation = useCallback(async (updated: Observation) => {
     if (!currentProject || !activeArea) return;
     const updatedArea = { ...activeArea, observations: activeArea.observations.map(o => o.id === updated.id ? updated : o) };
     const updatedProject = { ...currentProject, areas: currentProject.areas.map(a => a.id === activeAreaId ? updatedArea : a) };
     await updateProject(updatedProject);
-  };
+  }, [currentProject, activeArea, activeAreaId, updateProject]);
 
-  const deleteObservation = async (id: string) => {
+  const deleteObservation = useCallback(async (id: string) => {
     if (!currentProject || !activeArea) return;
     const updatedArea = { ...activeArea, observations: activeArea.observations.filter(o => o.id !== id) };
     const updatedProject = { ...currentProject, areas: currentProject.areas.map(a => a.id === activeAreaId ? updatedArea : a) };
     await updateProject(updatedProject);
     setActiveObservationId(null);
-  };
+  }, [currentProject, activeArea, activeAreaId, updateProject]);
 
   const loadProject = (project: Project) => {
     setCurrentProject(project);
@@ -298,42 +320,40 @@ const App: React.FC = () => {
 
           {view === 'inspect' && activeArea && (
             <div className="relative shadow-2xl transition-transform duration-75 origin-top-left" style={{ transform: `translate(${viewport.offset.x}px, ${viewport.offset.y}px) scale(${viewport.zoom})`, minWidth: 'max-content' }}>
+              <svg width="0" height="0" style={{ position: 'absolute' }}>
+                <defs>
+                  <linearGradient id="arrowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style={{ stopColor: '#3b82f6', stopOpacity: 0.9 }} />
+                    <stop offset="100%" style={{ stopColor: '#2563eb', stopOpacity: 0.95 }} />
+                  </linearGradient>
+                  <linearGradient id="obsArrowInactive" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style={{ stopColor: '#3b82f6', stopOpacity: 1 }} />
+                    <stop offset="100%" style={{ stopColor: '#2563eb', stopOpacity: 1 }} />
+                  </linearGradient>
+                  <linearGradient id="obsArrowActive" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style={{ stopColor: '#2563eb', stopOpacity: 1 }} />
+                    <stop offset="100%" style={{ stopColor: '#1e40af', stopOpacity: 1 }} />
+                  </linearGradient>
+                </defs>
+              </svg>
               <img ref={imageRef} src={activeArea.image} className="block select-none pointer-events-auto" onClick={handlePlanClick} />
               {placingState === 'direction' && pendingPos && mousePos && (
                 <>
                   <div className="absolute w-5 h-5 bg-blue-600 rounded-full border-3 border-white shadow-lg z-20" style={{ left: `${pendingPos.x}%`, top: `${pendingPos.y}%`, transform: 'translate(-50%, -50%)' }} />
                   <div className="absolute z-10 pointer-events-none" style={{ left: `${pendingPos.x}%`, top: `${pendingPos.y}%`, transform: `translate(-50%, -50%) rotate(${((Math.atan2(mousePos.y - pendingPos.y, mousePos.x - pendingPos.x) * 180 / Math.PI) + 90)}deg)` }}>
                     <svg width="32" height="40" viewBox="0 0 32 40" className="-translate-y-[34px]" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))' }}>
-                      <defs>
-                        <linearGradient id="arrowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                          <stop offset="0%" style={{ stopColor: '#3b82f6', stopOpacity: 0.9 }} />
-                          <stop offset="100%" style={{ stopColor: '#2563eb', stopOpacity: 0.95 }} />
-                        </linearGradient>
-                      </defs>
                       <path d="M16 0 L28 16 L20 16 L20 32 L12 32 L12 16 L4 16 Z" fill="url(#arrowGradient)" stroke="#1e40af" strokeWidth="1.5" strokeLinejoin="round" />
                     </svg>
                   </div>
                 </>
               )}
               {activeArea.observations.map(obs => (
-                <div key={obs.id} className="absolute z-20" style={{ left: `${obs.x}%`, top: `${obs.y}%`, transform: 'translate(-50%, -50%)' }}>
-                  <button onClick={(e) => { e.stopPropagation(); setActiveObservationId(obs.id); }} className="relative w-14 h-14 flex items-center justify-center transition-all hover:scale-110 active:scale-95">
-                    <div className="absolute z-10 flex flex-col items-center" style={{ transform: `rotate(${obs.angle}deg)` }}>
-                      <svg width="28" height="32" viewBox="0 0 28 32" className="-translate-y-[18px]" style={{ filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.25))' }}>
-                        <defs>
-                          <linearGradient id={`obsArrow-${obs.id}`} x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" style={{ stopColor: obs.id === activeObservationId ? '#2563eb' : '#3b82f6', stopOpacity: 1 }} />
-                            <stop offset="100%" style={{ stopColor: obs.id === activeObservationId ? '#1e40af' : '#2563eb', stopOpacity: 1 }} />
-                          </linearGradient>
-                        </defs>
-                        <path d="M14 0 L24 14 L18 14 L18 26 L10 26 L10 14 L4 14 Z" fill={`url(#obsArrow-${obs.id})`} stroke={obs.id === activeObservationId ? '#1e3a8a' : '#1e40af'} strokeWidth="2" strokeLinejoin="round" />
-                      </svg>
-                    </div>
-                    <div className={`w-7 h-7 rounded-full border-3 border-white shadow-xl z-30 flex items-center justify-center text-[11px] font-bold text-white transition-all ${obs.photo ? (obs.id === activeObservationId ? 'bg-blue-700 ring-4 ring-blue-200' : 'bg-blue-600') : 'bg-slate-500'}`}>
-                      {obs.seqNumber}
-                    </div>
-                  </button>
-                </div>
+                <ObservationMarker
+                  key={obs.id}
+                  obs={obs}
+                  isActive={obs.id === activeObservationId}
+                  onClick={setActiveObservationId}
+                />
               ))}
             </div>
           )}
