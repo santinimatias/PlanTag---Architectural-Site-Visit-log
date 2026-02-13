@@ -30,7 +30,26 @@ export const useViewport = () => {
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
-    setZoom((prev) => Math.min(Math.max(prev + (e.deltaY > 0 ? -0.1 : 0.1), 0.2), 5));
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+
+    setZoom((prevZoom) => {
+      const newZoom = Math.min(Math.max(prevZoom + (e.deltaY > 0 ? -0.1 : 0.1), 0.2), 5);
+
+      setOffset((prevOffset) => {
+        const imageX = (mouseX - prevOffset.x) / prevZoom;
+        const imageY = (mouseY - prevOffset.y) / prevZoom;
+
+        return {
+          x: mouseX - imageX * newZoom,
+          y: mouseY - imageY * newZoom,
+        };
+      });
+
+      return newZoom;
+    });
   }, []);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
