@@ -41,7 +41,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onSuccess }) => {
         onSuccess();
       } else if (mode === 'reset') {
         const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/#type=recovery`,
+          redirectTo: `${window.location.origin}/`,
         });
         if (resetError) throw resetError;
         setResetSent(true);

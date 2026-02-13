@@ -44,6 +44,7 @@ const App: React.FC = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   const [projectNameInput, setProjectNameInput] = useState('');
   const [stagedPlanImage, setStagedPlanImage] = useState<string | null>(null);
@@ -61,6 +62,12 @@ const App: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const hashParams = new URLSearchParams(window.location.hash.substring(1));
+    const type = hashParams.get('type');
+    if (type === 'recovery') {
+      setIsPasswordRecovery(true);
+    }
+
     const initAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       setUser(session?.user ?? null);
@@ -281,6 +288,17 @@ const App: React.FC = () => {
 
   if (!user) {
     return <AuthModal onSuccess={() => {}} />;
+  }
+
+  if (isPasswordRecovery) {
+    return (
+      <AuthModal
+        onSuccess={() => {
+          setIsPasswordRecovery(false);
+          window.location.hash = '';
+        }}
+      />
+    );
   }
 
   return (
