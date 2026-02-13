@@ -40,11 +40,9 @@ export const useViewport = () => {
       const newZoom = Math.min(Math.max(prevZoom + zoomDelta, 0.2), 5);
 
       setOffset((prevOffset) => {
-        const zoomRatio = newZoom / prevZoom;
-
         return {
-          x: mouseX - (mouseX - prevOffset.x) * zoomRatio,
-          y: mouseY - (mouseY - prevOffset.y) * zoomRatio,
+          x: prevOffset.x + mouseX * (1 / newZoom - 1 / prevZoom),
+          y: prevOffset.y + mouseY * (1 / newZoom - 1 / prevZoom),
         };
       });
 
