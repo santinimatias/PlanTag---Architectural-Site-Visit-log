@@ -31,8 +31,9 @@ export const useViewport = () => {
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
 
-    const mouseX = e.clientX;
-    const mouseY = e.clientY;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
     const zoomDelta = e.deltaY > 0 ? -0.1 : 0.1;
 
     setZoom((prevZoom) => {
