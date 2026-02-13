@@ -301,15 +301,37 @@ const App: React.FC = () => {
               <img ref={imageRef} src={activeArea.image} className="block select-none pointer-events-auto" onClick={handlePlanClick} />
               {placingState === 'direction' && pendingPos && mousePos && (
                 <>
-                  <div className="absolute w-4 h-4 bg-blue-600 rounded-full border-2 border-white z-20" style={{ left: `${pendingPos.x}%`, top: `${pendingPos.y}%`, transform: 'translate(-50%, -50%)' }} />
-                  <div className="absolute z-10 pointer-events-none" style={{ left: `${pendingPos.x}%`, top: `${pendingPos.y}%`, transform: `translate(-50%, -50%) rotate(${((Math.atan2(mousePos.y - pendingPos.y, mousePos.x - pendingPos.x) * 180 / Math.PI) + 90)}deg)` }}><div className="w-0 h-0 border-l-[12px] border-r-[12px] border-b-[24px] border-b-blue-500/60 -translate-y-[28px]" /></div>
+                  <div className="absolute w-5 h-5 bg-blue-600 rounded-full border-3 border-white shadow-lg z-20" style={{ left: `${pendingPos.x}%`, top: `${pendingPos.y}%`, transform: 'translate(-50%, -50%)' }} />
+                  <div className="absolute z-10 pointer-events-none" style={{ left: `${pendingPos.x}%`, top: `${pendingPos.y}%`, transform: `translate(-50%, -50%) rotate(${((Math.atan2(mousePos.y - pendingPos.y, mousePos.x - pendingPos.x) * 180 / Math.PI) + 90)}deg)` }}>
+                    <svg width="32" height="40" viewBox="0 0 32 40" className="-translate-y-[34px]" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.2))' }}>
+                      <defs>
+                        <linearGradient id="arrowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" style={{ stopColor: '#3b82f6', stopOpacity: 0.9 }} />
+                          <stop offset="100%" style={{ stopColor: '#2563eb', stopOpacity: 0.95 }} />
+                        </linearGradient>
+                      </defs>
+                      <path d="M16 0 L28 16 L20 16 L20 32 L12 32 L12 16 L4 16 Z" fill="url(#arrowGradient)" stroke="#1e40af" strokeWidth="1.5" strokeLinejoin="round" />
+                    </svg>
+                  </div>
                 </>
               )}
               {activeArea.observations.map(obs => (
                 <div key={obs.id} className="absolute z-20" style={{ left: `${obs.x}%`, top: `${obs.y}%`, transform: 'translate(-50%, -50%)' }}>
-                  <button onClick={(e) => { e.stopPropagation(); setActiveObservationId(obs.id); }} className="relative w-12 h-12 flex items-center justify-center transition-all hover:scale-105">
-                    <div className="absolute z-10 flex flex-col items-center" style={{ transform: `rotate(${obs.angle}deg)` }}><div className={`w-0 h-0 border-l-[10px] border-r-[10px] border-b-[20px] -translate-y-[14px] ${obs.id === activeObservationId ? 'border-b-blue-600' : 'border-b-blue-500'}`} /></div>
-                    <div className={`w-6 h-6 rounded-full border-2 border-white shadow-md z-30 flex items-center justify-center text-[10px] font-bold text-white ${obs.photo ? 'bg-blue-600' : 'bg-slate-500'}`}>{obs.seqNumber}</div>
+                  <button onClick={(e) => { e.stopPropagation(); setActiveObservationId(obs.id); }} className="relative w-14 h-14 flex items-center justify-center transition-all hover:scale-110 active:scale-95">
+                    <div className="absolute z-10 flex flex-col items-center" style={{ transform: `rotate(${obs.angle}deg)` }}>
+                      <svg width="28" height="32" viewBox="0 0 28 32" className="-translate-y-[18px]" style={{ filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.25))' }}>
+                        <defs>
+                          <linearGradient id={`obsArrow-${obs.id}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style={{ stopColor: obs.id === activeObservationId ? '#2563eb' : '#3b82f6', stopOpacity: 1 }} />
+                            <stop offset="100%" style={{ stopColor: obs.id === activeObservationId ? '#1e40af' : '#2563eb', stopOpacity: 1 }} />
+                          </linearGradient>
+                        </defs>
+                        <path d="M14 0 L24 14 L18 14 L18 26 L10 26 L10 14 L4 14 Z" fill={`url(#obsArrow-${obs.id})`} stroke={obs.id === activeObservationId ? '#1e3a8a' : '#1e40af'} strokeWidth="2" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+                    <div className={`w-7 h-7 rounded-full border-3 border-white shadow-xl z-30 flex items-center justify-center text-[11px] font-bold text-white transition-all ${obs.photo ? (obs.id === activeObservationId ? 'bg-blue-700 ring-4 ring-blue-200' : 'bg-blue-600') : 'bg-slate-500'}`}>
+                      {obs.seqNumber}
+                    </div>
                   </button>
                 </div>
               ))}

@@ -26,26 +26,55 @@ const generateAnnotatedMapBytes = async (area: FloorPlanArea): Promise<Uint8Arra
     ctx.translate(px, py);
     ctx.rotate((obs.angle * Math.PI) / 180);
 
+    const gradient = ctx.createLinearGradient(0, -28, 0, 0);
+    gradient.addColorStop(0, '#3b82f6');
+    gradient.addColorStop(1, '#2563eb');
+
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 3;
+
     ctx.beginPath();
-    ctx.moveTo(0, -25);
-    ctx.lineTo(15, 0);
-    ctx.lineTo(-15, 0);
+    ctx.moveTo(0, -28);
+    ctx.lineTo(12, -14);
+    ctx.lineTo(8, -14);
+    ctx.lineTo(8, 0);
+    ctx.lineTo(-8, 0);
+    ctx.lineTo(-8, -14);
+    ctx.lineTo(-12, -14);
     ctx.closePath();
-    ctx.fillStyle = '#2563eb';
+    ctx.fillStyle = gradient;
     ctx.fill();
+    ctx.strokeStyle = '#1e40af';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
 
     ctx.restore();
 
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 4;
+
     ctx.beginPath();
-    ctx.arc(px, py, 14, 0, 2 * Math.PI);
+    ctx.arc(px, py, 16, 0, 2 * Math.PI);
     ctx.fillStyle = '#1e40af';
     ctx.fill();
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 4;
     ctx.stroke();
 
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 16px Inter';
+    ctx.font = 'bold 18px Inter';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(obs.seqNumber.toString(), px, py);
