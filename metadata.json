@@ -1,0 +1,7 @@
+{
+  "name": "PlanTag: Architectural Photo Annotator v2",
+  "description": "An interactive floor plan inspection tool that allows users to upload plans, drop pins with orientation markers, capture site photos, and get AI-powered descriptions of their observations.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
